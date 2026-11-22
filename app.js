@@ -54,6 +54,64 @@
   });
   lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.lb-close')) lb.close(); });
 
+  // garden + banquet hall photos open in the same lightbox
+  const evSec = document.getElementById('events');
+  if (evSec) {
+    const openEv = fig => { const img = fig.querySelector('img'); if (!img) return; lbImg.src = img.src; lbImg.alt = img.alt; lb.showModal(); };
+    evSec.querySelectorAll('.ev').forEach(fig => {
+      fig.tabIndex = 0; fig.setAttribute('role', 'button');
+      const cap = fig.querySelector('figcaption'); fig.setAttribute('aria-label', 'Open photo: ' + (cap ? cap.textContent : 'event photo'));
+      fig.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEv(fig); } });
+    });
+    evSec.addEventListener('click', e => { const fig = e.target.closest('.ev'); if (fig) openEv(fig); });
+  }
+
+  // gallery strip: arrows + gentle auto-scroll (endless loop, pauses on interaction)
+  (() => {
+    const strip = document.getElementById('galleryStrip');
+    const prev = document.getElementById('galPrev'), next = document.getElementById('galNext');
+    if (!strip) return;
+    const items = [...strip.children];
+    const step = () => (items[0]?.getBoundingClientRect().width || 360) + 14;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let paused = false, visible = false, resumeAt = 0, last = 0, pos = 0;
+    const holdFor = ms => { resumeAt = performance.now() + ms; };
+    strip.classList.add('auto'); // JS controls scrolling: no snap fighting the auto-scroll
+    const go = dir => {
+      holdFor(5000);
+      const base = strip.children[0].offsetLeft, cur = strip.scrollLeft;
+      const offs = [...strip.children].map(el => el.offsetLeft - base);
+      let target = dir > 0 ? offs.find(o => o > cur + 8) : [...offs].reverse().find(o => o < cur - 8);
+      if (target === undefined) target = dir > 0 ? cur + step() : 0;
+      strip.scrollTo({ left: target, behavior: 'smooth' });
+    };
+    prev && prev.addEventListener('click', () => go(-1));
+    next && next.addEventListener('click', () => go(1));
+    if (reduce) return;
+    // clone once for a seamless loop
+    items.forEach(el => { const c = el.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; strip.appendChild(c); });
+    const half = () => strip.children[items.length].offsetLeft - strip.children[0].offsetLeft;
+    ['mouseenter', 'focusin', 'touchstart', 'pointerdown'].forEach(ev => strip.addEventListener(ev, () => { paused = true; }, { passive: true }));
+    ['mouseleave', 'focusout', 'touchend', 'pointerup'].forEach(ev => strip.addEventListener(ev, () => { paused = false; holdFor(400); }, { passive: true }));
+    strip.addEventListener('wheel', () => holdFor(3000), { passive: true });
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: 0, rootMargin: '200px 0px' }).observe(strip);
+    else visible = true;
+    const tick = t => {
+      const dt = last ? Math.min(t - last, 50) : 0; last = t;
+      const open = lb.open, hidden = document.hidden;
+      if (!paused && visible && !open && !hidden && t > resumeAt) {
+        pos += dt * 0.05; // ~50 px per second
+        if (pos >= half()) pos -= half();
+        strip.scrollLeft = pos;
+      } else {
+        pos = strip.scrollLeft;
+        if (strip.scrollLeft >= half()) { strip.scrollLeft -= half(); pos = strip.scrollLeft; }
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  })();
+
   // reveal on scroll
   if ('IntersectionObserver' in window) {
     const els = document.querySelectorAll('.section h2, .room, .ev, .capacity, .arch-pair, .dine-imgs, .timings, .c-cards a, .map');
