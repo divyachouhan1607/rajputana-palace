@@ -1,2 +1,4 @@
 _orig/
 .vercel/
+*.before-*.html
+*.before-*.css

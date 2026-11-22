@@ -282,3 +282,20 @@ html,body{overflow-x:clip}
 
 /* bigger tap targets for phone numbers (look unchanged) */
 .bar a,.foot a[href^="tel:"]{display:inline-block;padding:12px 8px;margin:-12px -8px}
+
+/* wedding photos row (2026-11-22) */
+.events-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:16px;height:260px}
+@media (max-width:1100px) and (min-width:901px){.events-row{grid-template-columns:repeat(3,1fr);height:auto}.events-row .ev{aspect-ratio:4/3}}
+@media (max-width:900px){.events-row{grid-template-columns:1fr;height:auto}.events-row .ev{aspect-ratio:4/3}}
+
+/* events split: open garden + banquet hall (2026-11-22) */
+.venue{margin-top:8px}
+.venue + .venue{margin-top:64px;padding-top:56px;border-top:1px solid var(--line)}
+.venue-head{display:flex;gap:18px;align-items:flex-start;max-width:720px;margin-bottom:24px}
+.venue-tag{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--maroon);color:#fff;font-weight:700;font-size:15px;letter-spacing:.05em;box-shadow:0 0 0 4px var(--sand),0 0 0 5px var(--gold)}
+.venue-head h3{font-size:32px;margin:2px 0 6px}
+.venue-head p{margin:0}
+.events-row.two{grid-template-columns:1fr 1fr;height:300px}
+@media (max-width:900px){.events-row.two{grid-template-columns:1fr;height:auto}.venue-head h3{font-size:26px}.venue + .venue{margin-top:44px;padding-top:40px}}
+.events-row.one{grid-template-columns:1fr;height:340px}
+@media (max-width:900px){.events-row.one{height:auto}}
