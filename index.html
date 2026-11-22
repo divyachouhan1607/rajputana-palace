@@ -34,6 +34,7 @@
  "@context": "https://schema.org",
  "@type": "Hotel",
  "name": "Hotel Rajputana Palace",
+ "@id": "https://rajputanapalace.in/#hotel",
  "url": "https://rajputanapalace.in/",
  "image": [
   "https://rajputanapalace.in/og-image.jpg",
@@ -54,6 +55,12 @@
  "currenciesAccepted": "INR",
  "telephone": "+91-291-2799600",
  "email": "reservations@rajputanapalace.in",
+ "contactPoint": [
+  {"@type": "ContactPoint", "contactType": "front desk", "telephone": "+91-291-279-9600"},
+  {"@type": "ContactPoint", "contactType": "reservations", "telephone": "+91-96361-06101", "email": "reservations@rajputanapalace.in"},
+  {"@type": "ContactPoint", "contactType": "general manager", "email": "gm@rajputanapalace.in"}
+ ],
+ "containedInPlace": {"@type": "City", "name": "Jodhpur", "containedInPlace": {"@type": "State", "name": "Rajasthan"}},
  "address": {
   "@type": "PostalAddress",
   "streetAddress": "Panch Batti Circle, Ratanada, Airport Road",
@@ -134,16 +141,19 @@
   "@type": "ReserveAction",
   "target": "https://reservations.hotel-spider.com/036655c560053c06?propertyId=420"
  },
- "containsPlace": {
-  "@type": "Restaurant",
-  "name": "Toran Restaurant",
-  "servesCuisine": [
-   "Indian",
-   "Rajasthani",
-   "Continental"
-  ]
- }
+ "containsPlace": [
+  {"@type": "Restaurant", "name": "Toran Restaurant", "servesCuisine": ["Indian", "Rajasthani", "Continental"], "description": "Multi-cuisine vegetarian and non-vegetarian restaurant. Breakfast from 7:00 am, lunch 12:00-3:30 pm, dinner 7:00-11:00 pm."},
+  {"@type": "BarOrPub", "name": "Somras", "description": "In-house bar & lounge."},
+  {"@type": "EventVenue", "name": "Darikhana Banquet Hall", "maximumAttendeeCapacity": 200, "description": "Indoor hall for receptions, birthday parties, kitty parties, conferences and meetings. 200 floating, 120 classroom, 100 cluster, 60 boardroom. Podium and microphone included."},
+  {"@type": "EventVenue", "name": "Open garden (wedding lawn)", "description": "Open-air lawn for weddings, receptions, sangeet and evening parties, with room for canopies, buffet counters, a grand entrance and full lighting."}
+ ]
 }
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [
+ {"@type": "WebSite", "@id": "https://rajputanapalace.in/#website", "url": "https://rajputanapalace.in/", "name": "Hotel Rajputana Palace", "inLanguage": "en-IN", "publisher": {"@id": "https://rajputanapalace.in/#hotel"}},
+ {"@type": "WebPage", "@id": "https://rajputanapalace.in/#webpage", "url": "https://rajputanapalace.in/", "name": "Hotel Rajputana Palace Jodhpur | 3-Star Hotel near Airport", "isPartOf": {"@id": "https://rajputanapalace.in/#website"}, "about": {"@id": "https://rajputanapalace.in/#hotel"}, "inLanguage": "en-IN", "dateModified": "2026-11-22"}
+]}
 </script>
 </head>
 <body>
