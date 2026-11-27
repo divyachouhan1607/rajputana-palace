@@ -30,7 +30,7 @@
 (function(){var d=document.documentElement,n=navigator,c=n.connection||{},lite=false;
 try{var q=(location.search.match(/[?&]motion=(lite|full)/)||[])[1];lite=q?q==='lite':matchMedia('(prefers-reduced-motion: reduce)').matches||!!c.saveData||/2g|3g/.test(c.effectiveType||'')||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2)||!('IntersectionObserver' in window)||!window.Promise;}catch(e){lite=true}
 d.classList.add(lite?'motion-lite':'motion-full');
-if(!lite){d.classList.add('motion-wait');setTimeout(function(){d.classList.remove('motion-wait')},1500);}})();
+if(!lite){d.classList.add('motion-wait');setTimeout(function(){d.classList.remove('motion-wait')},1500);var desk=matchMedia('(pointer: fine) and (min-width: 901px)').matches;var L=(desk?['vendor/lenis/lenis.min.js']:[]).concat(['vendor/gsap/gsap.min.js','vendor/gsap/ScrollTrigger.min.js','vendor/gsap/SplitText.min.js']);window.__motionLibs=Promise.all(L.map(function(s){return new Promise(function(res,rej){var e=document.createElement('script');e.src=s;e.async=false;e.onload=res;e.onerror=rej;document.head.appendChild(e);});}));}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -487,7 +487,7 @@ if(!lite){d.classList.add('motion-wait');setTimeout(function(){d.classList.remov
   <img alt="">
 </dialog>
 
-<script src="motion.js?v=20261127e"></script>
-<script src="app.js?v=20261127e"></script>
+<script src="motion.js?v=20261127g"></script>
+<script src="app.js?v=20261127h"></script>
 </body>
 </html>

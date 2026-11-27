@@ -37,6 +37,18 @@
     if (e.target.closest('a')) { links.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); }
   });
 
+  // logo / "back to top" links: #top is the sticky header, which is always "in view",
+  // so the browser wouldn't scroll. Go to the very top of the page instead.
+  document.querySelectorAll('a[href="#top"]').forEach(link => link.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopImmediatePropagation(); e.stopPropagation(); // Lenis's own anchor handling would aim at the sticky header
+    links.classList.remove('open'); burger.setAttribute('aria-expanded', 'false');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (window.__lenis) window.__lenis.scrollTo(0, { immediate: reduce });
+    else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }));
+
   // 360 tour: load Google Street View only when the guest clicks
   const tf = document.getElementById('tourFrame');
   tf.querySelector('.tour-start').addEventListener('click', () => {

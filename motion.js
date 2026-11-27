@@ -28,8 +28,10 @@
   });
   const unhide = () => root.classList.remove('motion-wait');
 
-  Promise.all(libs.map(load))
-    .then(() => (document.fonts && document.fonts.ready ? document.fonts.ready : null))
+  // the <head> check already started downloading these early; fall back to loading them here
+  (window.__motionLibs || Promise.all(libs.map(load)))
+    // wait for the web fonts a little (so split words measure right), but never more than 0.4 s
+    .then(() => Promise.race([document.fonts && document.fonts.ready ? document.fonts.ready : null, new Promise(r => setTimeout(r, 400))]))
     .then(start)
     .catch(() => { unhide(); window.__gsapReveal = false; }); // libraries failed: just show everything
 
