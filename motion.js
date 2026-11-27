@@ -26,13 +26,19 @@
   }
 
   const ready = () => {
+    /* ---------- hero entrance (starts only once the hero photo is ready to show) ---------- */
+    const startHero = () => {
     document.documentElement.classList.remove('motion-wait');
-    /* ---------- hero entrance ---------- */
     const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    window.__heroTl = heroTl; // handy for replaying while testing
     heroTl
       .from('.hero h1 .kicker', { y: 18, opacity: 0, duration: 0.7 })
-      .from('.hero-photo', { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.3, ease: 'power4.inOut' }, 0.1)
-      .from('.hero-photo .hero-img', { scale: 1.18, duration: 1.8, ease: 'power3.out' }, 0.1)
+      // the arch opens from the bottom up, like a jharokha shutter rising.
+      // Both ends are explicit: GSAP can't tween to clip-path "none", so the photo would just pop in.
+      .fromTo('.hero-photo',
+        { clipPath: 'inset(100% 0% 0% 0%)' },
+        { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.8, ease: 'power2.inOut', clearProps: 'clipPath' }, 0.3)
+      .fromTo('.hero-photo .hero-img', { scale: 1.3 }, { scale: 1, duration: 2.4, ease: 'power3.out' }, 0.3)
       .from('.hero .lead', { y: 22, opacity: 0, duration: 0.8 }, 0.55)
       .from('.hero-photo figcaption', { y: 14, opacity: 0, duration: 0.6 }, 1.0)
       .from('#book', { y: 36, opacity: 0, duration: 0.9 }, 0.75);
@@ -53,6 +59,15 @@
         heroTl.from(split.words, { yPercent: 110, duration: 0.9, stagger: 0.08, ease: 'power4.out' }, 0.25);
       }
     }
+
+    };
+    const heroImg = document.querySelector('.hero-photo .hero-img');
+    const imgReady = heroImg
+      ? (heroImg.complete ? (heroImg.decode ? heroImg.decode().catch(() => {}) : Promise.resolve())
+                          : new Promise(r => { heroImg.addEventListener('load', r, { once: true }); heroImg.addEventListener('error', r, { once: true }); }))
+      : Promise.resolve();
+    // never make guests wait more than ~1.8 s for the hero
+    Promise.race([imgReady, new Promise(r => setTimeout(r, 1800))]).then(startHero);
 
     /* ---------- hero photo drifts slower than the page (depth) ---------- */
     gsap.to('.hero-photo', {
