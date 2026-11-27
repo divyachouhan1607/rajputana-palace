@@ -112,8 +112,8 @@
     requestAnimationFrame(tick);
   })();
 
-  // reveal on scroll
-  if ('IntersectionObserver' in window) {
+  // reveal on scroll (motion.js does a richer version with GSAP when it can)
+  if (!window.__gsapReveal && 'IntersectionObserver' in window) {
     const els = document.querySelectorAll('.section h2, .room, .ev, .capacity, .arch-pair, .dine-imgs, .timings, .c-cards a, .map');
     els.forEach(el => el.classList.add('reveal'));
     const io = new IntersectionObserver(es => es.forEach(x => {

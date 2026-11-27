@@ -321,3 +321,7 @@ html,body{overflow-x:clip}
 /* event photos open in lightbox */
 #events .ev{cursor:zoom-in}
 #events .ev:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* motion.js (GSAP + Lenis): keep the hero hidden for a moment so it can animate in cleanly */
+html.motion-wait .hero-in,html.motion-wait #book{visibility:hidden}
+.hero h1 .h1-words{display:block}
