@@ -1,79 +1,67 @@
-/* Premium motion for Hotel Rajputana Palace.
-   Lenis (MIT) for smooth scrolling, GSAP 3.15 + ScrollTrigger + SplitText (GreenSock no-charge licence) for animations.
-   Runs before app.js. If the guest prefers reduced motion, or a library failed to load,
-   nothing here runs and the site keeps its simple fade-in (app.js). */
+/* Premium motion for Hotel Rajputana Palace, kind to slow internet and low-memory phones.
+
+   A tiny check in <head> picks a mode before anything is drawn:
+   - "motion-lite": reduced motion, Data Saver, 2G/3G, <= 2 GB RAM or <= 2 CPU cores.
+     No animation libraries are downloaded at all; app.js keeps its simple CSS fade.
+   - "motion-full": everyone else. The libraries load AFTER the page is shown (async),
+     so they never block the first paint.
+       GSAP 3.15 + ScrollTrigger + SplitText (GreenSock no-charge licence) for animations,
+       Lenis 1.3.27 (MIT) for smooth scrolling, on desktop mouse/trackpad only.
+   If anything fails to load, the page simply stays visible with no animation. */
 (() => {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce || !window.gsap || !window.ScrollTrigger) return;
-  window.__gsapReveal = true; // tells app.js to skip its own simple reveal
-  document.documentElement.classList.add('motion-wait');
-  setTimeout(() => document.documentElement.classList.remove('motion-wait'), 2500); // safety net
+  const root = document.documentElement;
+  if (!root.classList.contains('motion-full')) return; // lite mode (or old browser): nothing to do
 
-  gsap.registerPlugin(ScrollTrigger);
-  if (window.SplitText) gsap.registerPlugin(SplitText);
+  window.__gsapReveal = true; // tells app.js to skip its own simple reveal; we do a richer one
+  const desktop = window.matchMedia('(pointer: fine) and (min-width: 901px)').matches;
+  const libs = [
+    ...(desktop ? ['vendor/lenis/lenis.min.js'] : []), // phones scroll natively; Lenis adds nothing there
+    'vendor/gsap/gsap.min.js',
+    'vendor/gsap/ScrollTrigger.min.js',
+    'vendor/gsap/SplitText.min.js',
+  ];
+  const load = src => new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.async = false; // keep order (gsap before its plugins)
+    s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+  const unhide = () => root.classList.remove('motion-wait');
 
-  /* ---------- Lenis smooth scroll, driven by GSAP's clock ---------- */
-  let lenis = null;
-  if (window.Lenis) {
-    lenis = new Lenis({ autoRaf: false, anchors: { offset: -90 }, lerp: 0.1 });
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add(t => lenis.raf(t * 1000));
-    gsap.ticker.lagSmoothing(0);
-    window.__lenis = lenis;
-    // pause page scrolling while the photo lightbox is open
-    const lb = document.getElementById('lightbox');
-    if (lb) new MutationObserver(() => (lb.open ? lenis.stop() : lenis.start())).observe(lb, { attributes: true, attributeFilter: ['open'] });
-  }
+  Promise.all(libs.map(load))
+    .then(() => (document.fonts && document.fonts.ready ? document.fonts.ready : null))
+    .then(start)
+    .catch(() => { unhide(); window.__gsapReveal = false; }); // libraries failed: just show everything
 
-  const ready = () => {
-    /* ---------- hero entrance (starts only once the hero photo is ready to show) ---------- */
-    const startHero = () => {
-    document.documentElement.classList.remove('motion-wait');
-    const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    window.__heroTl = heroTl; // handy for replaying while testing
-    heroTl
-      .from('.hero h1 .kicker', { y: 18, opacity: 0, duration: 0.7 })
-      // the arch opens from the bottom up, like a jharokha shutter rising.
-      // Both ends are explicit: GSAP can't tween to clip-path "none", so the photo would just pop in.
-      .fromTo('.hero-photo',
-        { clipPath: 'inset(100% 0% 0% 0%)' },
-        { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.8, ease: 'power2.inOut', clearProps: 'clipPath' }, 0.3)
-      .fromTo('.hero-photo .hero-img', { scale: 1.3 }, { scale: 1, duration: 2.4, ease: 'power3.out' }, 0.3)
-      .from('.hero .lead', { y: 22, opacity: 0, duration: 0.8 }, 0.55)
-      .from('.hero-photo figcaption', { y: 14, opacity: 0, duration: 0.6 }, 1.0)
-      .from('#book', { y: 36, opacity: 0, duration: 0.9 }, 0.75);
+  function start() {
+    if (!window.gsap || !window.ScrollTrigger) { unhide(); return; }
+    gsap.registerPlugin(ScrollTrigger);
+    const hasSplit = !!window.SplitText;
+    if (hasSplit) gsap.registerPlugin(SplitText);
 
-    // the big heading arrives word by word
-    const h1 = document.querySelector('.hero h1');
-    if (h1 && window.SplitText) {
-      const kicker = h1.querySelector('.kicker');
-      // split only the title words, not the small kicker line
-      const words = [];
-      h1.childNodes.forEach(n => { if (n !== kicker && n.nodeType === 3 && n.textContent.trim()) words.push(n); });
-      if (words.length) {
-        const wrap = document.createElement('span');
-        wrap.className = 'h1-words';
-        [...h1.childNodes].filter(n => n !== kicker).forEach(n => wrap.appendChild(n));
-        h1.appendChild(wrap);
-        const split = SplitText.create(wrap, { type: 'words', mask: 'words' });
-        heroTl.from(split.words, { yPercent: 110, duration: 0.9, stagger: 0.08, ease: 'power4.out' }, 0.25);
-      }
+    /* ---------- Lenis smooth scroll (desktop), driven by GSAP's clock ---------- */
+    if (window.Lenis) {
+      const lenis = new Lenis({ autoRaf: false, anchors: { offset: -90 }, lerp: 0.1 });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(t => lenis.raf(t * 1000));
+      gsap.ticker.lagSmoothing(0);
+      window.__lenis = lenis;
+      const lb = document.getElementById('lightbox'); // pause page scrolling while a photo is open
+      if (lb) new MutationObserver(() => (lb.open ? lenis.stop() : lenis.start())).observe(lb, { attributes: true, attributeFilter: ['open'] });
     }
 
-    };
-    const heroImg = document.querySelector('.hero-photo .hero-img');
-    const imgReady = heroImg
-      ? (heroImg.complete ? (heroImg.decode ? heroImg.decode().catch(() => {}) : Promise.resolve())
-                          : new Promise(r => { heroImg.addEventListener('load', r, { once: true }); heroImg.addEventListener('error', r, { once: true }); }))
-      : Promise.resolve();
-    // never make guests wait more than ~1.8 s for the hero
-    Promise.race([imgReady, new Promise(r => setTimeout(r, 1800))]).then(startHero);
+    /* ---------- hero entrance ---------- */
+    // If the libraries arrived late (slow line) the hero is already on screen: don't hide it again.
+    const heroStillHidden = root.classList.contains('motion-wait');
+    if (heroStillHidden) heroEntrance();
 
-    /* ---------- hero photo drifts slower than the page (depth) ---------- */
-    gsap.to('.hero-photo', {
-      y: 70, ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
-    });
+    /* ---------- hero photo drifts slower than the page (desktop only) ---------- */
+    if (desktop) {
+      gsap.to('.hero-photo', {
+        y: 70, ease: 'none',
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
+      });
+    }
 
     /* ---------- facts: numbers count up ---------- */
     document.querySelectorAll('.facts b').forEach(b => {
@@ -94,22 +82,18 @@
 
     /* ---------- section headings: words rise out of a mask ---------- */
     document.querySelectorAll('.section h2').forEach(h2 => {
-      if (window.SplitText) {
-        const split = SplitText.create(h2, { type: 'words', mask: 'words' });
-        gsap.from(split.words, {
-          yPercent: 105, duration: 0.9, stagger: 0.06, ease: 'power4.out',
-          scrollTrigger: { trigger: h2, start: 'top 85%', once: true },
-        });
-      } else {
-        gsap.from(h2, { y: 30, opacity: 0, duration: 0.8, scrollTrigger: { trigger: h2, start: 'top 85%', once: true } });
-      }
+      const targets = hasSplit ? SplitText.create(h2, { type: 'words', mask: 'words' }).words : h2;
+      gsap.from(targets, {
+        yPercent: hasSplit ? 105 : 0, y: hasSplit ? 0 : 30, opacity: hasSplit ? 1 : 0,
+        duration: 0.9, stagger: 0.06, ease: 'power4.out',
+        scrollTrigger: { trigger: h2, start: 'top 85%', once: true },
+      });
     });
 
     /* ---------- cards and photos arrive in a gentle wave ---------- */
-    const groups = ['.room', '.ev', '.capacity', '.arch-pair', '.dine-imgs', '.timings', '.c-cards a', '.map'];
-    groups.forEach(sel => {
-      const els = document.querySelectorAll(sel);
-      if (!els.length) return;
+    ['.room', '.ev', '.capacity', '.arch-pair', '.dine-imgs', '.timings', '.c-cards a', '.map'].forEach(sel => {
+      const els = [...document.querySelectorAll(sel)].filter(el => el.getBoundingClientRect().top > window.innerHeight);
+      if (!els.length) return; // anything already on screen stays as it is
       gsap.set(els, { y: 46, opacity: 0 });
       ScrollTrigger.batch(els, {
         start: 'top 88%', once: true,
@@ -117,10 +101,46 @@
       });
     });
 
-    // fonts or lazy images can change heights: re-measure once everything has loaded
-    window.addEventListener('load', () => ScrollTrigger.refresh());
-  };
+    // lazy images and fonts can change heights: re-measure once everything has loaded
+    if (document.readyState === 'complete') ScrollTrigger.refresh();
+    else window.addEventListener('load', () => ScrollTrigger.refresh());
+  }
 
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ready);
-  else window.addEventListener('DOMContentLoaded', ready);
+  function heroEntrance() {
+    const heroImg = document.querySelector('.hero-photo .hero-img');
+    const imgReady = !heroImg ? Promise.resolve(true)
+      : heroImg.complete && heroImg.naturalWidth ? (heroImg.decode ? heroImg.decode().then(() => true, () => true) : Promise.resolve(true))
+      : new Promise(r => { heroImg.addEventListener('load', () => r(true), { once: true }); heroImg.addEventListener('error', () => r(false), { once: true }); });
+    // Text never waits long for the photo: give the photo 0.6 s to be ready for the arch reveal.
+    Promise.race([imgReady, new Promise(r => setTimeout(() => r(false), 600))]).then(photoReady => {
+      unhide();
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      window.__heroTl = tl; // handy for replaying while testing
+      tl.from('.hero h1 .kicker', { y: 18, opacity: 0, duration: 0.7 })
+        .from('.hero .lead', { y: 22, opacity: 0, duration: 0.8 }, 0.55)
+        .from('#book', { y: 36, opacity: 0, duration: 0.9 }, 0.75);
+
+      if (photoReady) {
+        // the arch opens from the bottom up, like a jharokha shutter rising.
+        // Both ends are explicit: GSAP can't tween clip-path to "none" (the photo would just pop in).
+        tl.fromTo('.hero-photo', { clipPath: 'inset(100% 0% 0% 0%)' },
+            { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.8, ease: 'power2.inOut', clearProps: 'clipPath' }, 0.3)
+          .fromTo('.hero-photo .hero-img', { scale: 1.3 }, { scale: 1, duration: 2.4, ease: 'power3.out', clearProps: 'transform' }, 0.3)
+          .from('.hero-photo figcaption', { y: 14, opacity: 0, duration: 0.6 }, 1.0);
+      }
+      // photo not ready yet (slow line): it simply appears as it loads, no reveal to wait for
+
+      // the big heading arrives word by word
+      const h1 = document.querySelector('.hero h1');
+      if (h1 && window.SplitText) {
+        const kicker = h1.querySelector('.kicker');
+        const wrap = document.createElement('span');
+        wrap.className = 'h1-words';
+        [...h1.childNodes].filter(n => n !== kicker).forEach(n => wrap.appendChild(n));
+        h1.appendChild(wrap);
+        const split = SplitText.create(wrap, { type: 'words', mask: 'words' });
+        tl.from(split.words, { yPercent: 110, duration: 0.9, stagger: 0.08, ease: 'power4.out' }, 0.25);
+      }
+    });
+  }
 })();

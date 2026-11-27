@@ -25,10 +25,16 @@
 <meta name="theme-color" content="#1f3a68">
 <link rel="preload" as="image" href="assets/new/hero-exterior-clean-1000.webp" imagesrcset="assets/new/hero-exterior-clean-600.webp 600w, assets/new/hero-exterior-clean-1000.webp 1000w, assets/new/hero-exterior-clean.webp 1600w" imagesizes="(max-width:900px) 100vw, 50vw" fetchpriority="high">
 <link rel="icon" href="assets/new/emblem.png">
+<script>
+/* Motion mode: lite for reduced motion, Data Saver, 2G/3G, <=2 GB RAM or <=2 CPU cores; full for everyone else. */
+(function(){var d=document.documentElement,n=navigator,c=n.connection||{},lite=false;
+try{var q=(location.search.match(/[?&]motion=(lite|full)/)||[])[1];lite=q?q==='lite':matchMedia('(prefers-reduced-motion: reduce)').matches||!!c.saveData||/2g|3g/.test(c.effectiveType||'')||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2)||!('IntersectionObserver' in window)||!window.Promise;}catch(e){lite=true}
+d.classList.add(lite?'motion-lite':'motion-full');
+if(!lite){d.classList.add('motion-wait');setTimeout(function(){d.classList.remove('motion-wait')},1500);}})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/lenis/lenis.css">
 <link rel="stylesheet" href="styles.css?v=20261122g">
 <script type="application/ld+json">
 {
@@ -481,11 +487,7 @@
   <img alt="">
 </dialog>
 
-<script src="vendor/lenis/lenis.min.js"></script>
-<script src="vendor/gsap/gsap.min.js"></script>
-<script src="vendor/gsap/ScrollTrigger.min.js"></script>
-<script src="vendor/gsap/SplitText.min.js"></script>
-<script src="motion.js?v=20261127d"></script>
-<script src="app.js?v=20261127"></script>
+<script src="motion.js?v=20261127e"></script>
+<script src="app.js?v=20261127e"></script>
 </body>
 </html>

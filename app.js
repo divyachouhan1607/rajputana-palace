@@ -94,7 +94,9 @@
     ['mouseenter', 'focusin', 'touchstart', 'pointerdown'].forEach(ev => strip.addEventListener(ev, () => { paused = true; }, { passive: true }));
     ['mouseleave', 'focusout', 'touchend', 'pointerup'].forEach(ev => strip.addEventListener(ev, () => { paused = false; holdFor(400); }, { passive: true }));
     strip.addEventListener('wheel', () => holdFor(3000), { passive: true });
-    if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: 0, rootMargin: '200px 0px' }).observe(strip);
+    let running = false;
+    const startLoop = () => { if (!running) { running = true; last = 0; requestAnimationFrame(tick); } };
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) startLoop(); }, { threshold: 0, rootMargin: '200px 0px' }).observe(strip);
     else visible = true;
     const tick = t => {
       const dt = last ? Math.min(t - last, 50) : 0; last = t;
@@ -107,9 +109,10 @@
         pos = strip.scrollLeft;
         if (strip.scrollLeft >= half()) { strip.scrollLeft -= half(); pos = strip.scrollLeft; }
       }
+      if (!visible) { running = false; return; } // off screen: stop until it scrolls back into view
       requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
+    startLoop();
   })();
 
   // reveal on scroll (motion.js does a richer version with GSAP when it can)
