@@ -51,9 +51,16 @@
 
   // 360 tour: load Google Street View only when the guest clicks
   const tf = document.getElementById('tourFrame');
-  tf.querySelector('.tour-start').addEventListener('click', () => {
+  const startTour = () => {
+    if (tf.querySelector('iframe')) return;
     tf.innerHTML = `<iframe src="${tf.dataset.src}" title="360 degree virtual tour of Hotel Rajputana Palace" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
-  });
+    tf.closest('.tour-grid').classList.add('on');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => tf.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }), 60);
+    if (window.ScrollTrigger) setTimeout(() => ScrollTrigger.refresh(), 600);
+  };
+  tf.querySelector('.tour-start').addEventListener('click', startTour);
+  document.querySelector('.tour-cta').addEventListener('click', startTour);
 
   // gallery lightbox
   const lb = document.getElementById('lightbox');
