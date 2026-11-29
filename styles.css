@@ -85,7 +85,7 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;color:var(--ink);margin:
 .room-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .room{background:var(--sand);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
 .room:hover{transform:translateY(-6px);box-shadow:0 30px 50px -30px #2a1f1770}
-.room-img{aspect-ratio:4/3;overflow:hidden;border-radius:160px 160px 0 0;margin:14px 14px 0}
+.room-img{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:160px 160px 0 0;margin:14px 14px 0}
 .room-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
 .room:hover .room-img img{transform:scale(1.06)}
 .room-img.placeholder{display:grid;place-items:center;text-align:center;color:var(--muted);font-weight:600;
@@ -136,13 +136,43 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;color:var(--ink);margin:
 .lightbox img{border-radius:12px;max-height:86vh;width:auto}
 .lb-close{position:fixed;top:16px;right:20px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:26px;cursor:pointer}
 
-/* location */
-.places{list-style:none;padding:0;margin:20px 0 28px}
-.places li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
-.places b{color:var(--ink)}
-.places span{color:var(--muted);font-size:14px}
-.map{border-radius:var(--r);overflow:hidden;height:420px;box-shadow:0 30px 60px -30px #2a1f1780;background:var(--sand2)}
-.map iframe{width:100%;height:100%;border:0}
+/* location: compact place cards + small drawn map (real Google map loads on tap) */
+#location{padding:72px 0;background:var(--card)}
+.loc-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:end}
+.loc-grid > *{min-width:0} /* lets the phone swipe row scroll instead of stretching the page */
+#location .lead{margin:10px 0 20px;max-width:560px;font-size:15px}
+#location svg.li{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.near{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.near li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--sand);border:1px solid #e3d5bd80}
+.near .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--maroon);border:1.5px solid var(--gold-l)}
+.near b{display:block;color:var(--ink);font-size:14px;line-height:1.25}
+.near small{color:var(--muted);font-size:12px}
+.near .pill{font:700 12px Manrope;color:var(--blue);background:#1f3a6812;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.near .pill.close{color:#fff;background:var(--blue)}
+#location .bottom{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px}
+#location .note{font-size:12.5px;color:var(--muted);flex:1;min-width:220px;margin:0}
+.mapcard{border-radius:18px;padding:7px;background:linear-gradient(135deg,var(--gold-l),var(--gold));box-shadow:0 26px 50px -32px #2a1f17aa}
+.mapcard .m{display:block;width:100%;height:230px;border:0;padding:0;border-radius:12px;overflow:hidden;background:#f1e7d4;position:relative;cursor:pointer}
+.mapcard .m > svg{width:100%;height:100%;display:block}
+.mapcard iframe{width:100%;height:100%;border:0;display:block}
+.mapcard .tap{position:absolute;right:10px;top:10px;display:flex;gap:6px;align-items:center;background:#fffdf9;color:var(--ink);font:700 12px Manrope;border-radius:999px;padding:6px 11px;box-shadow:0 6px 14px -8px #2a1f1788;transition:transform .15s}
+.mapcard .m:hover .tap,.mapcard .m:focus-visible .tap{transform:translateY(-2px)}
+.mapcard .tap svg{width:15px;height:15px}
+.mapcard .scale{position:absolute;left:10px;bottom:8px;font:600 10px Manrope;color:#9a8a70}
+.addr{display:flex;gap:10px;align-items:center;padding:10px 8px 4px}
+.addr .em{width:32px;height:32px;border-radius:50%;background:var(--maroon);color:#fff;display:grid;place-items:center;flex:none}
+.addr .em svg{width:16px;height:16px}
+.addr b{display:block;color:var(--ink);font-family:"Cormorant Garamond";font-size:18px;line-height:1.1}
+.addr span{font-size:12px;color:#5a4630}
+@media (max-width:900px){
+  #location{padding:56px 0}
+  .loc-grid{grid-template-columns:1fr;gap:22px}
+  .near{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;gap:10px;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+  .near::-webkit-scrollbar{display:none}
+  .near li{flex:0 0 150px;scroll-snap-align:start;grid-template-columns:1fr;gap:6px;padding:12px}
+  .near .pill{justify-self:start}
+  .mapcard .m{height:auto;aspect-ratio:16/10} /* same shape as the sketch, so nothing gets cut off */
+}
 
 /* contact */
 .contact{background:linear-gradient(135deg,var(--maroon),#6d0213);color:#f3dcdc}
@@ -198,7 +228,6 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;color:var(--ink);margin:
   .c-cards{grid-template-columns:1fr}
   .facts b{font-size:28px}
   .facts-in div{padding:18px 6px}
-  .map{height:320px}
   body{padding-bottom:64px}
   .mobile-bar{display:grid;grid-template-columns:1fr 1.4fr;position:fixed;left:0;right:0;bottom:0;z-index:30;box-shadow:0 -6px 20px #0002}
   .mobile-bar a{padding:18px;text-align:center;font-weight:700;text-decoration:none;background:var(--card);color:var(--ink)}
@@ -381,3 +410,9 @@ html.lenis body {
   transition-duration: 1ms;
   transition-behavior: allow-discrete;
 }
+
+/* room photos: ivory silk tie-back curtains that draw away on scroll (added by motion.js, full-motion mode only) */
+.room-img .side{position:absolute;inset:0;z-index:2;pointer-events:none}
+.room-img .side.r{transform:scaleX(-1)} /* the right curtain is a mirror image of the left */
+.room-img img.drape{position:absolute;top:-2%;left:-1%;height:104%;width:auto;max-width:none;object-fit:fill;
+  transform-origin:left center;transition:none;filter:drop-shadow(6px 4px 10px #2a1f1755)}

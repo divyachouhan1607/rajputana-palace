@@ -93,7 +93,44 @@
     });
 
     /* ---------- cards and photos arrive in a gentle wave ---------- */
-    ['.room', '.ev', '.capacity', '.arch-pair', '.dine-imgs', '.timings', '.c-cards a', '.map'].forEach(sel => {
+    /* ---------- photos open like palace doors: from the middle outwards ---------- */
+    // Welcome, dining and events photos. Not the gallery strip (it already moves), not the rooms (curtains, below).
+    // Each photo opens once; the ones in a row open one after another.
+    const below = el => el.getBoundingClientRect().top > window.innerHeight;
+    const doors = [...document.querySelectorAll('.arch-pair .arch, .dine-imgs img, .ev')]
+      .filter(el => below(el) && (el.tagName === 'IMG' || el.querySelector('img')));
+    if (doors.length) {
+      const inner = el => (el.tagName === 'IMG' ? null : el.querySelector('img'));
+      gsap.set(doors, { clipPath: 'inset(0% 50% 0% 50%)' });
+      ScrollTrigger.batch(doors, {
+        start: 'top 85%', once: true,
+        onEnter: batch => batch.forEach((el, i) => {
+          // both ends explicit: GSAP can't tween clip-path to "none"
+          gsap.fromTo(el, { clipPath: 'inset(0% 50% 0% 50%)' },
+            { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, delay: i * 0.15, ease: 'power3.inOut', clearProps: 'clipPath' });
+          const img = inner(el);
+          if (img) gsap.fromTo(img, { scale: 1.2 }, { scale: 1, duration: 2, delay: i * 0.15, ease: 'power3.out', clearProps: 'transform' });
+        }),
+      });
+    }
+
+    /* ---------- room photos: ivory silk curtains, tied back, draw away as you scroll ---------- */
+    // Added here (not in the HTML) so phones in lite mode never get curtains that can't open.
+    // Linked to scrolling and deliberately slow: from the photo entering the screen until its middle is near the top.
+    document.querySelectorAll('.room-img').forEach((ri, i) => {
+      if (!ri.querySelector('img') || !below(ri)) return;
+      ri.insertAdjacentHTML('beforeend',
+        '<span class="side l" aria-hidden="true"><img class="drape" src="assets/new/curtain-silk.webp" alt="" loading="lazy" decoding="async"></span>' +
+        '<span class="side r" aria-hidden="true"><img class="drape" src="assets/new/curtain-silk.webp" alt="" loading="lazy" decoding="async"></span>');
+      const k = i % 3; // the three cards in a row open a little one after another
+      gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
+        trigger: ri, start: `top ${100 - k * 4}%`, end: `center ${22 - k * 4}%`, scrub: 2.6 } })
+        .to(ri.querySelectorAll('.drape'), { scaleX: 0.8, xPercent: -25, duration: 0.6, ease: 'sine.inOut' }, 0) // the cloth gathers to the side
+        .to(ri.querySelectorAll('.drape'), { xPercent: -140, duration: 0.4, ease: 'sine.inOut' }, 0.6);       // then slides out of sight
+    });
+
+    // cards and boxes still rise gently (photo blocks now use the doors above instead)
+    ['.room', '.capacity', '.timings', '.c-cards a', '.mapcard', '.near li'].forEach(sel => {
       const els = [...document.querySelectorAll(sel)].filter(el => el.getBoundingClientRect().top > window.innerHeight);
       if (!els.length) return; // anything already on screen stays as it is
       gsap.set(els, { y: 46, opacity: 0 });

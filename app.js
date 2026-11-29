@@ -107,16 +107,22 @@
     prev && prev.addEventListener('click', () => go(-1));
     next && next.addEventListener('click', () => go(1));
     if (reduce) return;
-    // clone once for a seamless loop
-    items.forEach(el => { const c = el.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; strip.appendChild(c); });
+    // clone once for a seamless loop, but only when the gallery comes near the screen:
+    // cloning straight away made the browser download every gallery photo on page open
+    let cloned = false;
+    const cloneOnce = () => {
+      if (cloned) return; cloned = true;
+      items.forEach(el => { const c = el.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; strip.appendChild(c); });
+    };
     const half = () => strip.children[items.length].offsetLeft - strip.children[0].offsetLeft;
     ['mouseenter', 'focusin', 'touchstart', 'pointerdown'].forEach(ev => strip.addEventListener(ev, () => { paused = true; }, { passive: true }));
     ['mouseleave', 'focusout', 'touchend', 'pointerup'].forEach(ev => strip.addEventListener(ev, () => { paused = false; holdFor(400); }, { passive: true }));
     strip.addEventListener('wheel', () => holdFor(3000), { passive: true });
     let running = false;
     const startLoop = () => { if (!running) { running = true; last = 0; requestAnimationFrame(tick); } };
-    if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) startLoop(); }, { threshold: 0, rootMargin: '200px 0px' }).observe(strip);
-    else visible = true;
+    const hasIO = 'IntersectionObserver' in window;
+    if (hasIO) new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) { cloneOnce(); startLoop(); } }, { threshold: 0, rootMargin: '200px 0px' }).observe(strip);
+    else { cloneOnce(); visible = true; }
     const tick = t => {
       const dt = last ? Math.min(t - last, 50) : 0; last = t;
       const open = lb.open, hidden = document.hidden;
@@ -131,12 +137,12 @@
       if (!visible) { running = false; return; } // off screen: stop until it scrolls back into view
       requestAnimationFrame(tick);
     };
-    startLoop();
+    if (!hasIO) startLoop(); // otherwise the observer starts it when the gallery is near
   })();
 
   // reveal on scroll (motion.js does a richer version with GSAP when it can)
   if (!window.__gsapReveal && 'IntersectionObserver' in window) {
-    const els = document.querySelectorAll('.section h2, .room, .ev, .capacity, .arch-pair, .dine-imgs, .timings, .c-cards a, .map');
+    const els = document.querySelectorAll('.section h2, .room, .ev, .capacity, .arch-pair, .dine-imgs, .timings, .c-cards a, .mapcard');
     els.forEach(el => el.classList.add('reveal'));
     const io = new IntersectionObserver(es => es.forEach(x => {
       if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); }
@@ -145,3 +151,18 @@
   }
 })();
 
+
+/* Location: the small drawn map turns into the real Google map only when tapped (keeps the page fast) */
+(() => {
+  const btn = document.getElementById('mapBtn');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.title = 'Map showing Hotel Rajputana Palace, Jodhpur';
+    f.src = 'https://www.google.com/maps?q=Hotel+Rajputana+Palace,+Panch+Batti+Circle,+Jodhpur&output=embed';
+    f.referrerPolicy = 'no-referrer-when-downgrade';
+    const box = document.createElement('div');
+    box.className = 'm'; box.style.cursor = 'auto'; box.appendChild(f);
+    btn.replaceWith(box);
+  });
+})();
